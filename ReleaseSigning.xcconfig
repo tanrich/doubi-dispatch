@@ -1,0 +1,2 @@
+SELECTION_BASE64_SIGNING_IDENTITY = -
+#include? "LocalSigning.xcconfig"

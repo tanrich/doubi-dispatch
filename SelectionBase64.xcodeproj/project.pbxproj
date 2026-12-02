@@ -1,0 +1,275 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		100000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* AppDelegate.swift */; };
+		100000000000000000000002 /* Conversion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* Conversion.swift */; };
+		100000000000000000000003 /* SelectionAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* SelectionAccess.swift */; };
+		100000000000000000000004 /* SelectionPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* SelectionPanel.swift */; };
+		100000000000000000000005 /* ConversionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* ConversionTests.swift */; };
+		100000000000000000000006 /* SelectionPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* SelectionPanelTests.swift */; };
+		100000000000000000000007 /* SetupWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* SetupWindow.swift */; };
+		100000000000000000000008 /* DoubaoCLI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* DoubaoCLI.swift */; };
+		100000000000000000000009 /* DoubaoSkillStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* DoubaoSkillStore.swift */; };
+		10000000000000000000000A /* doubao-work-agent in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* doubao-work-agent */; };
+		10000000000000000000000B /* DoubaoSkillStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000D /* DoubaoSkillStoreTests.swift */; };
+
+		200000000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		200000000000000000000002 /* Conversion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversion.swift; sourceTree = "<group>"; };
+		200000000000000000000003 /* SelectionAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionAccess.swift; sourceTree = "<group>"; };
+		200000000000000000000004 /* SelectionPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionPanel.swift; sourceTree = "<group>"; };
+		200000000000000000000005 /* ConversionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionTests.swift; sourceTree = "<group>"; };
+		200000000000000000000006 /* SelectionPanelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionPanelTests.swift; sourceTree = "<group>"; };
+		200000000000000000000007 /* SelectionBase64.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SelectionBase64.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000008 /* SelectionBase64Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = SelectionBase64Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000009 /* SetupWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupWindow.swift; sourceTree = "<group>"; };
+		20000000000000000000000A /* DoubaoCLI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoCLI.swift; sourceTree = "<group>"; };
+		20000000000000000000000B /* DoubaoSkillStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoSkillStore.swift; sourceTree = "<group>"; };
+		20000000000000000000000C /* doubao-work-agent */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "doubao-work-agent"; path = "Resources/doubao-work-agent"; sourceTree = "<group>"; };
+		20000000000000000000000D /* DoubaoSkillStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoSkillStoreTests.swift; sourceTree = "<group>"; };
+		20000000000000000000000E /* ReleaseSigning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ReleaseSigning.xcconfig; sourceTree = "<group>"; };
+
+		300000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				300000000000000000000002 /* SelectionBase64 */,
+				300000000000000000000003 /* SelectionBase64Tests */,
+				300000000000000000000004 /* Products */,
+				20000000000000000000000E /* ReleaseSigning.xcconfig */,
+			);
+			sourceTree = "<group>";
+		};
+		300000000000000000000002 /* SelectionBase64 */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000001 /* AppDelegate.swift */,
+				200000000000000000000002 /* Conversion.swift */,
+				200000000000000000000003 /* SelectionAccess.swift */,
+				200000000000000000000004 /* SelectionPanel.swift */,
+				200000000000000000000009 /* SetupWindow.swift */,
+				20000000000000000000000A /* DoubaoCLI.swift */,
+				20000000000000000000000B /* DoubaoSkillStore.swift */,
+				20000000000000000000000C /* doubao-work-agent */,
+			);
+			path = SelectionBase64;
+			sourceTree = "<group>";
+		};
+		300000000000000000000003 /* SelectionBase64Tests */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000005 /* ConversionTests.swift */,
+				200000000000000000000006 /* SelectionPanelTests.swift */,
+				20000000000000000000000D /* DoubaoSkillStoreTests.swift */,
+			);
+			path = SelectionBase64Tests;
+			sourceTree = "<group>";
+		};
+		300000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000007 /* SelectionBase64.app */,
+				200000000000000000000008 /* SelectionBase64Tests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		400000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000001 /* AppDelegate.swift in Sources */,
+				100000000000000000000002 /* Conversion.swift in Sources */,
+				100000000000000000000003 /* SelectionAccess.swift in Sources */,
+				100000000000000000000004 /* SelectionPanel.swift in Sources */,
+				100000000000000000000007 /* SetupWindow.swift in Sources */,
+				100000000000000000000008 /* DoubaoCLI.swift in Sources */,
+				100000000000000000000009 /* DoubaoSkillStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		400000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000005 /* ConversionTests.swift in Sources */,
+				100000000000000000000006 /* SelectionPanelTests.swift in Sources */,
+				10000000000000000000000B /* DoubaoSkillStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		400000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (10000000000000000000000A /* doubao-work-agent in Resources */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		500000000000000000000001 /* SelectionBase64 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 800000000000000000000002;
+			buildPhases = (400000000000000000000001 /* Sources */, 400000000000000000000003 /* Resources */);
+			buildRules = ();
+			dependencies = ();
+			name = SelectionBase64;
+			productName = SelectionBase64;
+			productReference = 200000000000000000000007 /* SelectionBase64.app */;
+			productType = "com.apple.product-type.application";
+		};
+		500000000000000000000002 /* SelectionBase64Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 800000000000000000000003;
+			buildPhases = (400000000000000000000002 /* Sources */);
+			buildRules = ();
+			dependencies = (600000000000000000000002);
+			name = SelectionBase64Tests;
+			productName = SelectionBase64Tests;
+			productReference = 200000000000000000000008 /* SelectionBase64Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+
+		600000000000000000000001 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 700000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 500000000000000000000001;
+			remoteInfo = SelectionBase64;
+		};
+		600000000000000000000002 = {
+			isa = PBXTargetDependency;
+			target = 500000000000000000000001 /* SelectionBase64 */;
+			targetProxy = 600000000000000000000001;
+		};
+
+		700000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				TargetAttributes = {
+					500000000000000000000002 = { TestTargetID = 500000000000000000000001; };
+				};
+			};
+			buildConfigurationList = 800000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", en, Base);
+			mainGroup = 300000000000000000000001;
+			productRefGroup = 300000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (500000000000000000000001, 500000000000000000000002);
+		};
+
+		800000000000000000000001 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (900000000000000000000001, 900000000000000000000002);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		800000000000000000000002 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (900000000000000000000003, 900000000000000000000004);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		800000000000000000000003 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (900000000000000000000005, 900000000000000000000006);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		900000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		900000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		900000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "划词 Base64 调试版";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.debug;
+				PRODUCT_MODULE_NAME = SelectionBase64;
+				PRODUCT_NAME = "划词 Base64 调试版";
+			};
+			name = Debug;
+		};
+		900000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 20000000000000000000000E /* ReleaseSigning.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "$(SELECTION_BASE64_SIGNING_IDENTITY)";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "划词 Base64";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MARKETING_VERSION = 1.1.0;
+				OTHER_CODE_SIGN_FLAGS = "--timestamp=none";
+				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64;
+				PRODUCT_MODULE_NAME = SelectionBase64;
+				PRODUCT_NAME = "划词 Base64";
+			};
+			name = Release;
+		};
+		900000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/划词 Base64 调试版.app/Contents/MacOS/划词 Base64 调试版";
+			};
+			name = Debug;
+		};
+		900000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/划词 Base64.app/Contents/MacOS/划词 Base64";
+			};
+			name = Release;
+		};
+	};
+	rootObject = 700000000000000000000001 /* Project object */;
+}

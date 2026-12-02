@@ -1,0 +1,10 @@
+.DS_Store
+*.app
+*.dSYM
+*.xcresult
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+LocalSigning.xcconfig
+node_modules/
