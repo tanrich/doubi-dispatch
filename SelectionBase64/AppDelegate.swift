@@ -5,10 +5,16 @@ import Carbon.HIToolbox
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private static let assignmentLevelKey = "AssignmentLevel"
     private let panel = SelectionPanel()
+    private let skills = DoubaoSkillStore.current
     private let selectionQueue = DispatchQueue(label: "local.selection-base64.selection", qos: .userInitiated)
-    private let permissionItem = NSMenuItem(title: "开启辅助功能…", action: nil, keyEquivalent: "")
+    private let workItem = NSMenuItem(title: "逗包上班", action: nil, keyEquivalent: "")
+    private let levelItem = NSMenuItem(title: "指派等级", action: nil, keyEquivalent: "")
+    private var assignmentLevel = UserDefaults.standard.string(forKey: AppDelegate.assignmentLevelKey)
+        .flatMap(AssignmentLevel.init(rawValue:)) ?? .medium
     private var statusItem: NSStatusItem?
+    private var cleanupPending = false
     private var setupWindow: SetupWindow?
     private var permissionTimer: Timer?
     private var eventMonitor: Any?
@@ -34,25 +40,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        status.button?.title = "B64"
-        status.button?.toolTip = "划词 Base64"
-        status.button?.setAccessibilityLabel("划词 Base64")
+        if let icon = NSImage(named: "MenuBarIcon")?.copy() as? NSImage {
+            icon.size = NSSize(width: 18, height: 18)
+            icon.isTemplate = false
+            status.button?.image = icon
+        } else {
+            status.button?.title = "逗包"
+        }
+        status.button?.toolTip = "逗包派活"
+        status.button?.setAccessibilityLabel("逗包派活")
         statusItem = status
 
         let menu = NSMenu()
         menu.delegate = self
         menu.autoenablesItems = false
-        permissionItem.target = self
-        permissionItem.action = #selector(openAccessibilitySettings)
-        menu.addItem(permissionItem)
-        let setup = NSMenuItem(title: "初始化设置…", action: #selector(showSetup), keyEquivalent: "")
-        setup.target = self
-        menu.addItem(setup)
+        workItem.target = self
+        workItem.action = #selector(toggleWork)
+        menu.addItem(workItem)
+
+        let levels = NSMenu(title: levelItem.title)
+        levels.autoenablesItems = false
+        for level in AssignmentLevel.allCases {
+            let item = NSMenuItem(title: level.title, action: #selector(changeAssignmentLevel), keyEquivalent: "")
+            item.representedObject = level.rawValue
+            item.target = self
+            levels.addItem(item)
+        }
+        levelItem.submenu = levels
+        menu.addItem(levelItem)
+
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出划词 Base64", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "退出逗包派活", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.target = NSApp
         menu.addItem(quit)
         status.menu = menu
+        clockOut()
 
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.2)
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -70,15 +92,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.refreshPermission()
             }
         }
-        if !UserDefaults.standard.bool(forKey: "DidShowDoubaoSetup") {
-            showSetup()
-        } else if !AXIsProcessTrusted() {
-            requestAccessibilityPermission()
-        }
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        setupWindow?.cancelPendingCheckOrLogin()
+        return clockOut() ? .terminateNow : .terminateCancel
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        setupWindow?.cancelLogin()
+        setupWindow?.cancelPendingCheckOrLogin()
         permissionTimer?.invalidate()
         stopMonitoring()
         if let activationObserver {
@@ -89,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         dismissSelection()
         refreshPermission()
+        updateMenu()
     }
 
     private func requestAccessibilityPermission() {
@@ -99,33 +122,103 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func refreshPermission() {
         let trusted = AXIsProcessTrusted()
         setupWindow?.updateAccessibility(trusted)
-        if trusted {
-            if eventMonitor == nil {
-                let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .rightMouseDown, .otherMouseDown, .scrollWheel]
-                eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] event in
-                    MainActor.assumeIsolated {
-                        self?.handleMouse(event)
-                    }
-                }
-            }
-            permissionItem.title = eventMonitor == nil ? "等待启用划词" : "划词已启用"
-            permissionItem.isEnabled = false
-        } else {
-            if eventMonitor != nil {
-                stopMonitoring()
-            }
-            permissionItem.title = "开启辅助功能…"
-            permissionItem.isEnabled = true
+        if !trusted, eventMonitor != nil {
+            clockOut()
         }
     }
 
-    @objc private func showSetup() {
-        if setupWindow == nil {
-            setupWindow = SetupWindow { [weak self] in self?.openAccessibilitySettings() }
+    @objc private func toggleWork() {
+        if eventMonitor != nil || cleanupPending {
+            clockOut()
+        } else {
+            checkForWork()
         }
-        setupWindow?.updateAccessibility(AXIsProcessTrusted())
-        setupWindow?.present()
-        UserDefaults.standard.set(true, forKey: "DidShowDoubaoSetup")
+    }
+
+    @objc private func changeAssignmentLevel(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String, let level = AssignmentLevel(rawValue: value),
+              level != assignmentLevel, setupWindow?.isBusy != true, !cleanupPending else { return }
+
+        let wasWorking = eventMonitor != nil
+        if wasWorking, !clockOut() { return }
+        setupWindow?.close()
+        setupWindow = nil
+        assignmentLevel = level
+        UserDefaults.standard.set(level.rawValue, forKey: Self.assignmentLevelKey)
+        updateMenu()
+        if wasWorking { checkForWork() }
+    }
+
+    private func checkForWork() {
+        if setupWindow == nil {
+            setupWindow = SetupWindow(
+                skills: skills,
+                level: assignmentLevel,
+                openAccessibility: { [weak self] in self?.openAccessibilitySettings() },
+                checkForWork: { [weak self] in self?.checkForWork() }
+            )
+        }
+        guard let setupWindow, !setupWindow.isBusy else { return }
+        setupWindow.updateAccessibility(AXIsProcessTrusted())
+        setupWindow.check { [weak self] completed in
+            if completed { self?.finishWorkCheck() }
+            self?.updateMenu()
+        }
+        updateMenu()
+    }
+
+    private func finishWorkCheck() {
+        guard let setupWindow else { return }
+        setupWindow.updateAccessibility(AXIsProcessTrusted())
+        if setupWindow.isReady {
+            let events: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .rightMouseDown, .otherMouseDown, .scrollWheel, .keyDown]
+            eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] event in
+                MainActor.assumeIsolated {
+                    self?.handleEvent(event)
+                }
+            }
+            if eventMonitor != nil {
+                setupWindow.close()
+            } else {
+                clockOut()
+                setupWindow.present(monitoringFailed: true)
+            }
+        } else {
+            // Permission can change between the configuration check and starting the monitor.
+            if setupWindow.didConfigure { clockOut() }
+            setupWindow.present()
+        }
+    }
+
+    @discardableResult
+    private func clockOut() -> Bool {
+        stopMonitoring()
+        do {
+            try skills.clockOut()
+            cleanupPending = false
+        } catch {
+            cleanupPending = true
+            let alert = NSAlert()
+            alert.messageText = "划词已暂停，配置清理未完成"
+            alert.informativeText = error.localizedDescription
+            alert.addButton(withTitle: "确定")
+            NSApp.activate()
+            alert.runModal()
+        }
+        updateMenu()
+        return !cleanupPending
+    }
+
+    private func updateMenu() {
+        let checking = setupWindow?.isChecking == true
+        let busy = setupWindow?.isBusy == true
+        let workAction = eventMonitor != nil || cleanupPending ? "逗包下班" : "逗包上班"
+        workItem.title = checking ? "正在检查配置…" : workAction
+        workItem.isEnabled = eventMonitor != nil || !busy
+        levelItem.isEnabled = !busy && !cleanupPending
+        for item in levelItem.submenu?.items ?? [] {
+            item.state = (item.representedObject as? String) == assignmentLevel.rawValue ? .on : .off
+        }
     }
 
     private func stopMonitoring() {
@@ -144,8 +237,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func handleMouse(_ event: NSEvent) {
+    private func handleEvent(_ event: NSEvent) {
         switch event.type {
+        case .keyDown:
+            mouseDownPoint = nil
+            guard !event.isARepeat else { return }
+            dismissSelection()
+            let shortcutModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            guard shortcutModifiers == .command,
+                  event.charactersIgnoringModifiers?.lowercased() == "a" else { return }
+            checkSelection(from: nil, at: NSEvent.mouseLocation)
         case .leftMouseDown:
             dismissSelection()
             mouseDownPoint = event.locationInWindow
@@ -164,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func checkSelection(from dragStart: NSPoint, at pointer: NSPoint) {
+    private func checkSelection(from dragStart: NSPoint?, at pointer: NSPoint) {
         guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier, pid != getpid() else { return }
         let version = selectionVersion
         let work = DispatchWorkItem { [weak self] in
@@ -179,7 +280,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         pendingSelection = work
-        // Give the foreground app time to publish the completed mouse selection.
+        // Give the foreground app time to publish the completed selection.
         selectionQueue.asyncAfter(deadline: .now() + .milliseconds(90), execute: work)
     }
 

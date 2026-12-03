@@ -1,8 +1,8 @@
 {
   "name": "tanrich",
-  "version": "1.1.0",
+  "version": "1.4.3",
   "private": true,
-  "description": "划词 Base64 macOS 应用源码",
+  "description": "逗包派活 macOS 应用源码",
   "author": {
     "name": "tanrich",
     "email": "tanrich@foxmail.com"

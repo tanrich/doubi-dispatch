@@ -23,7 +23,7 @@ final class SelectionPanel: NSObject {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.animationBehavior = .none
-        panel.title = "划词 Base64"
+        panel.title = "逗包派活"
 
         let content = NSView()
         panel.contentView = content
@@ -39,13 +39,25 @@ final class SelectionPanel: NSObject {
         content.addSubview(button)
     }
 
-    func show(conversion: Conversion, bounds: CGRect?, dragStart: NSPoint, pointer: NSPoint, perform: @escaping () -> Void) {
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main else {
-            return
+    func show(conversion: Conversion, bounds: CGRect?, dragStart: NSPoint?, pointer: NSPoint, perform: @escaping () -> Void) {
+        let screens = NSScreen.screens
+        let selection = bounds.flatMap { bounds in
+            screens.first.map { primary in
+                NSRect(x: bounds.minX, y: primary.frame.maxY - bounds.maxY,
+                       width: bounds.width, height: bounds.height)
+            }
         }
-        let dragLeft = screen.frame.contains(dragStart) ? min(dragStart.x, pointer.x) : pointer.x
-        let fallback = NSPoint(x: dragLeft, y: pointer.y)
-        let anchor = Self.screenAnchor(for: bounds, fallback: fallback, on: screen)
+        var screen = screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main
+        if dragStart == nil, let selection, let selectionScreen = screens.first(where: {
+            $0.frame.contains(NSPoint(x: selection.midX, y: selection.midY))
+        }) ?? screens.first(where: { $0.frame.intersects(selection) }) {
+            screen = selectionScreen
+        }
+        guard let screen else { return }
+        let left = dragStart.flatMap { screen.frame.contains($0) ? min($0.x, pointer.x) : nil } ?? pointer.x
+        let fallback = NSRect(origin: NSPoint(x: left, y: pointer.y), size: .zero)
+        let visibleSelection = selection?.intersection(screen.frame)
+        let anchor = visibleSelection.flatMap { $0.isEmpty ? nil : $0 } ?? fallback
         button.configure(for: conversion)
         let visibleFrame = screen.visibleFrame.insetBy(dx: shadowInset, dy: shadowInset)
         let frame = Self.placement(for: button.fittingSize, above: anchor, within: visibleFrame)
@@ -60,23 +72,6 @@ final class SelectionPanel: NSObject {
     func hide() {
         performAction = nil
         panel.orderOut(nil)
-    }
-
-    private static func screenAnchor(for bounds: CGRect?, fallback: NSPoint, on screen: NSScreen) -> NSRect {
-        guard let bounds, let primaryScreen = NSScreen.screens.first else {
-            return NSRect(origin: fallback, size: .zero)
-        }
-        let appKitBounds = NSRect(
-            x: bounds.minX,
-            y: primaryScreen.frame.maxY - bounds.maxY,
-            width: bounds.width,
-            height: bounds.height
-        )
-        let visibleSelection = appKitBounds.intersection(screen.frame)
-        if visibleSelection.isEmpty {
-            return NSRect(origin: fallback, size: .zero)
-        }
-        return visibleSelection
     }
 
     static func placement(for size: NSSize, above anchor: NSRect, within screen: NSRect) -> NSRect {

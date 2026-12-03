@@ -16,13 +16,15 @@
 		10000000000000000000000A /* doubao-work-agent in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* doubao-work-agent */; };
 		10000000000000000000000B /* DoubaoSkillStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000D /* DoubaoSkillStoreTests.swift */; };
 
+		10000000000000000000000C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000F /* Assets.xcassets */; };
+
 		200000000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		200000000000000000000002 /* Conversion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversion.swift; sourceTree = "<group>"; };
 		200000000000000000000003 /* SelectionAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionAccess.swift; sourceTree = "<group>"; };
 		200000000000000000000004 /* SelectionPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionPanel.swift; sourceTree = "<group>"; };
 		200000000000000000000005 /* ConversionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionTests.swift; sourceTree = "<group>"; };
 		200000000000000000000006 /* SelectionPanelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionPanelTests.swift; sourceTree = "<group>"; };
-		200000000000000000000007 /* SelectionBase64.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SelectionBase64.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000007 /* 逗包派活.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "逗包派活.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000008 /* SelectionBase64Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = SelectionBase64Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		200000000000000000000009 /* SetupWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupWindow.swift; sourceTree = "<group>"; };
 		20000000000000000000000A /* DoubaoCLI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoCLI.swift; sourceTree = "<group>"; };
@@ -30,6 +32,8 @@
 		20000000000000000000000C /* doubao-work-agent */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "doubao-work-agent"; path = "Resources/doubao-work-agent"; sourceTree = "<group>"; };
 		20000000000000000000000D /* DoubaoSkillStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoSkillStoreTests.swift; sourceTree = "<group>"; };
 		20000000000000000000000E /* ReleaseSigning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ReleaseSigning.xcconfig; sourceTree = "<group>"; };
+
+		20000000000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 
 		300000000000000000000001 = {
 			isa = PBXGroup;
@@ -52,6 +56,7 @@
 				20000000000000000000000A /* DoubaoCLI.swift */,
 				20000000000000000000000B /* DoubaoSkillStore.swift */,
 				20000000000000000000000C /* doubao-work-agent */,
+				20000000000000000000000F /* Assets.xcassets */,
 			);
 			path = SelectionBase64;
 			sourceTree = "<group>";
@@ -69,7 +74,7 @@
 		300000000000000000000004 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000007 /* SelectionBase64.app */,
+				200000000000000000000007 /* 逗包派活.app */,
 				200000000000000000000008 /* SelectionBase64Tests.xctest */,
 			);
 			name = Products;
@@ -104,7 +109,10 @@
 		400000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (10000000000000000000000A /* doubao-work-agent in Resources */);
+			files = (
+				10000000000000000000000A /* doubao-work-agent in Resources */,
+				10000000000000000000000C /* Assets.xcassets in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 
@@ -116,7 +124,7 @@
 			dependencies = ();
 			name = SelectionBase64;
 			productName = SelectionBase64;
-			productReference = 200000000000000000000007 /* SelectionBase64.app */;
+			productReference = 200000000000000000000007 /* 逗包派活.app */;
 			productType = "com.apple.product-type.application";
 		};
 		500000000000000000000002 /* SelectionBase64Tests */ = {
@@ -213,15 +221,16 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "划词 Base64 调试版";
+				INFOPLIST_KEY_CFBundleDisplayName = "逗包派活 调试版";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.4.3;
 				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.debug;
 				PRODUCT_MODULE_NAME = SelectionBase64;
-				PRODUCT_NAME = "划词 Base64 调试版";
+				PRODUCT_NAME = "逗包派活 调试版";
 			};
 			name = Debug;
 		};
@@ -231,16 +240,17 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "$(SELECTION_BASE64_SIGNING_IDENTITY)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "划词 Base64";
+				INFOPLIST_KEY_CFBundleDisplayName = "逗包派活";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.4.3;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp=none";
 				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64;
 				PRODUCT_MODULE_NAME = SelectionBase64;
-				PRODUCT_NAME = "划词 Base64";
+				PRODUCT_NAME = "逗包派活";
 			};
 			name = Release;
 		};
@@ -253,7 +263,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/划词 Base64 调试版.app/Contents/MacOS/划词 Base64 调试版";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/逗包派活 调试版.app/Contents/MacOS/逗包派活 调试版";
 			};
 			name = Debug;
 		};
@@ -266,7 +276,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = local.selectionbase64.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/划词 Base64.app/Contents/MacOS/划词 Base64";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/逗包派活.app/Contents/MacOS/逗包派活";
 			};
 			name = Release;
 		};
