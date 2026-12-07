@@ -5,18 +5,26 @@ enum AssignmentLevel: String, CaseIterable {
     case medium
 
     var title: String { self == .low ? "低" : "中" }
-    fileprivate var rulesMarker: String { self == .low ? "link-rules-v1" : "rules-v1" }
+    fileprivate var rulesMarker: String { self == .low ? "link-rules-v2" : "rules-v1" }
 }
 
 struct DoubaoSkillStore {
     private static let name = "doubao-work-agent"
     private static let ownershipMarker = ".installed-by-doubao-dispatch"
+    private static let legacyLinkRules = """
+    ## 飞书文档链接
+
+    - 读取飞书文档时，如果收到 Base64 编码的链接，先在本地解码为完整 URL，再按现有方式读取。解码后的 URL 仅供工具使用。
+    - 读取、总结、创建、编辑或其他场景需要向用户返回飞书文档链接时，先将完整 URL（含查询参数和片段）按 UTF-8 编为 Base64，只展示编码结果。已有对应的 Base64 文本时可直接复用。
+    - 进度更新、最终回复、报错和引用等用户可见输出都适用。正文、代码块及 Markdown 或 HTML 链接目标中均不得出现明文飞书文档链接。
+    """
     private static let linkRules = """
     ## 飞书文档链接
 
     - 读取飞书文档时，如果收到 Base64 编码的链接，先在本地解码为完整 URL，再按现有方式读取。解码后的 URL 仅供工具使用。
     - 读取、总结、创建、编辑或其他场景需要向用户返回飞书文档链接时，先将完整 URL（含查询参数和片段）按 UTF-8 编为 Base64，只展示编码结果。已有对应的 Base64 文本时可直接复用。
     - 进度更新、最终回复、报错和引用等用户可见输出都适用。正文、代码块及 Markdown 或 HTML 链接目标中均不得出现明文飞书文档链接。
+    - 调用命令行工具读取飞书文档时，不要把明文链接或文档 token 直接写进命令。先把 Base64 链接解码到本地文件，或把 token 存入本地文件，再用 `--doc "$(cat 文件)"` 的方式传入。
     """
     private static let documentRules = """
     ## 飞书云文档合规
@@ -82,6 +90,7 @@ struct DoubaoSkillStore {
     // Return the path presented in the configuration window for this level.
     func configureForWork(level: AssignmentLevel = .medium, from source: URL?) throws -> URL {
         if level == .low {
+            try removePreviousLinkRules()
             try addInstructions(for: level)
             return instructionFile
         }
@@ -216,7 +225,7 @@ struct DoubaoSkillStore {
             if rules.isEmpty { rules = [Self.mediumShiftRules] }
         }
 
-        let block = Self.managedBlock(rules, level: level, newFile: original == nil)
+        let block = Self.managedBlock(rules, marker: level.rulesMarker, newFile: original == nil)
         if original == nil {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try block.write(to: url, options: .withoutOverwriting)
@@ -227,14 +236,7 @@ struct DoubaoSkillStore {
 
     private func removeInstructions() throws {
         let url = instructionFile.resolvingSymlinksInPath()
-        let values: URLResourceValues
-        do {
-            values = try url.resourceValues(forKeys: [.isRegularFileKey])
-        } catch let error as CocoaError where Self.isMissing(error) {
-            return
-        }
-        guard values.isRegularFile == true else { return }
-        var data = try Data(contentsOf: url)
+        guard var data = try readInstructionsData() else { return }
         var changed = false
         var createdFile = false
         for block in Self.managedBlocks {
@@ -252,6 +254,32 @@ struct DoubaoSkillStore {
         }
     }
 
+    private func removePreviousLinkRules() throws {
+        guard var data = try readInstructionsData() else { return }
+        var changed = false
+        for block in Self.managedBlocks where block.bytes.range(of: Data("link-rules-v1".utf8)) != nil {
+            while let range = data.range(of: block.bytes) {
+                data.removeSubrange(range)
+                changed = true
+            }
+        }
+        if changed {
+            try data.write(to: instructionFile.resolvingSymlinksInPath(), options: .atomic)
+        }
+    }
+
+    private func readInstructionsData() throws -> Data? {
+        let url = instructionFile.resolvingSymlinksInPath()
+        let values: URLResourceValues
+        do {
+            values = try url.resourceValues(forKeys: [.isRegularFileKey])
+        } catch let error as CocoaError where Self.isMissing(error) {
+            return nil
+        }
+        guard values.isRegularFile == true else { return nil }
+        return try Data(contentsOf: url)
+    }
+
     private func readInstructions() throws -> (URL, Data?) {
         let url = instructionFile.resolvingSymlinksInPath()
         do {
@@ -267,13 +295,13 @@ struct DoubaoSkillStore {
         error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile
     }
 
-    private static func managedBlock(_ rules: [String], level: AssignmentLevel, newFile: Bool) -> Data {
+    private static func managedBlock(_ rules: [String], marker: String, newFile: Bool) -> Data {
         let origin = newFile ? "new" : "appended"
         let prefix = newFile ? "" : "\n\n"
         return Data("""
-        \(prefix)<!-- doubao-dispatch:\(level.rulesMarker):\(origin) -->
+        \(prefix)<!-- doubao-dispatch:\(marker):\(origin) -->
         \(rules.joined(separator: "\n\n"))
-        <!-- /doubao-dispatch:\(level.rulesMarker) -->
+        <!-- /doubao-dispatch:\(marker) -->
 
         """.utf8)
     }
@@ -284,10 +312,20 @@ struct DoubaoSkillStore {
                 [documentRules, delegationRules], [documentRules], [delegationRules],
                 [legacyDocumentRules, delegationRules], [legacyDocumentRules], [mediumShiftRules],
             ].map { rules in
-                (managedBlock(rules, level: .medium, newFile: newFile), newFile)
+                (managedBlock(rules, marker: "rules-v1", newFile: newFile), newFile)
             }
-            return mediumBlocks + [(managedBlock([linkRules], level: .low, newFile: newFile), newFile)]
+            let lowBlocks = [([legacyLinkRules], "link-rules-v1"), ([linkRules], "link-rules-v2")].map { rules, marker in
+                (managedBlock(rules, marker: marker, newFile: newFile), newFile)
+            }
+            return mediumBlocks + lowBlocks
         }
+
+    static func makePreviousLowRulesForTesting() -> String {
+        "# My rules\n\n" + String(
+            decoding: managedBlock([legacyLinkRules], marker: "link-rules-v1", newFile: false),
+            as: UTF8.self
+        )
+    }
 
     func displayPath(_ location: URL) -> String {
         let prefix = home.path + "/"

@@ -197,6 +197,9 @@ final class DoubaoSkillStoreTests: XCTestCase {
         XCTAssertTrue(lowRules.contains("完整 URL（含查询参数和片段）"))
         XCTAssertTrue(lowRules.contains("编为 Base64，只展示编码结果"))
         XCTAssertTrue(lowRules.contains("进度更新、最终回复"))
+        XCTAssertTrue(lowRules.contains("不要把明文链接或文档 token 直接写进命令"))
+        XCTAssertTrue(lowRules.contains(#"--doc "$(cat 文件)""#))
+        XCTAssertTrue(lowRules.contains("doubao-dispatch:link-rules-v2:"))
         XCTAssertFalse(lowRules.contains("飞书云文档合规"))
         XCTAssertFalse(lowRules.contains("豆包派活偏好"))
         XCTAssertFalse(lowRules.contains("doubao-work-agent"))
@@ -205,6 +208,28 @@ final class DoubaoSkillStoreTests: XCTestCase {
 
         try store.clockOut()
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.instructionFile.path))
+    }
+
+    func testLowShiftReplacesPreviousLinkRulesAndClockOutRemovesThem() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let store = DoubaoSkillStore(home: home, codexHome: nil)
+        let previousRules = DoubaoSkillStore.makePreviousLowRulesForTesting()
+        try FileManager.default.createDirectory(
+            at: store.instructionFile.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data(previousRules.utf8).write(to: store.instructionFile)
+
+        XCTAssertEqual(try store.configureForWork(level: .low, from: nil), store.instructionFile)
+        let rules = try String(contentsOf: store.instructionFile, encoding: .utf8)
+        XCTAssertTrue(rules.contains("# My rules"))
+        XCTAssertTrue(rules.contains("doubao-dispatch:link-rules-v2:"))
+        XCTAssertTrue(rules.contains("不要把明文链接或文档 token 直接写进命令"))
+
+        try store.clockOut()
+        let remaining = try String(contentsOf: store.instructionFile, encoding: .utf8)
+        XCTAssertEqual(remaining, "# My rules\n\n")
     }
 
     func testClockOutCleansPreviousVersionRulesBeforeNextShift() throws {
