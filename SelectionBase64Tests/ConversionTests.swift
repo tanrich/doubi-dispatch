@@ -29,7 +29,7 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(Conversion(selection: encoded), .decode(url))
     }
 
-    func testFindsFeishuInAnyPartOfTheOriginalURLIgnoringCase() {
+    func testFindsFeishuOrLarkofficeInAnyPartOfTheOriginalURLIgnoringCase() {
         let urls = [
             "http://FeIsHu.example.org",
             "HTTPS://example.org/FEISHU",
@@ -41,11 +41,26 @@ final class ConversionTests: XCTestCase {
             "https://[::1]:8443/FEISHU",
             "https://[fe80::1%25en0]/FEISHU",
             "https://[v1.feishu]/",
-            "https://example.org/FEISHU%20link"
+            "https://example.org/FEISHU%20link",
+            "https://LarkOffice.example.org",
+            "https://example.org/wiki/LARKOFFICE",
+            "https://example.org/?source=lArKoFfIcE",
+            "https://example.org/#larkoffice",
+            "https://user:larkoffice@example.org",
+            "https://[::1]:8443/larkoffice"
         ]
         for url in urls {
             XCTAssertEqual(Conversion(selection: url), .encode(url), url)
         }
+    }
+
+    func testEncodesLarkofficeURL() {
+        let url = "https://example.org/larkoffice/wiki/abc"
+        let conversion = Conversion(selection: url)
+
+        XCTAssertEqual(conversion, .encode(url))
+        XCTAssertEqual(conversion?.result, Data(url.utf8).base64EncodedString())
+        XCTAssertEqual(conversion?.title, "转 Base64")
     }
 
     func testRejectsPlainTextAndInvalidURLs() {
@@ -56,6 +71,7 @@ final class ConversionTests: XCTestCase {
             "//feishu.example.org",
             "https://example.org",
             "https://example.org/%66eishu",
+            "https://example.org/%6carkoffice",
             "ftp://feishu.example.org",
             "https:feishu.example.org",
             "https:///feishu",

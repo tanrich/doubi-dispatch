@@ -6,7 +6,7 @@ enum Conversion: Equatable {
 
     init?(selection: String) {
         let text = selection.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.range(of: "feishu", options: [.caseInsensitive, .literal]) != nil,
+        if Self.containsDocumentHostKeyword(text),
            Self.isHTTPURL(text) {
             self = .encode(text)
             return
@@ -19,6 +19,14 @@ enum Conversion: Equatable {
             return nil
         }
         self = .decode(decoded)
+    }
+
+    private static let documentHostKeywords = ["feishu", "larkoffice"]
+
+    private static func containsDocumentHostKeyword(_ text: String) -> Bool {
+        documentHostKeywords.contains { keyword in
+            text.range(of: keyword, options: [.caseInsensitive, .literal]) != nil
+        }
     }
 
     var result: String {
