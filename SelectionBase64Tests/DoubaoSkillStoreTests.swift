@@ -197,9 +197,15 @@ final class DoubaoSkillStoreTests: XCTestCase {
         XCTAssertTrue(lowRules.contains("完整 URL（含查询参数和片段）"))
         XCTAssertTrue(lowRules.contains("编为 Base64，只展示编码结果"))
         XCTAssertTrue(lowRules.contains("进度更新、最终回复"))
-        XCTAssertTrue(lowRules.contains("不要把明文链接或文档 token 直接写进命令"))
-        XCTAssertTrue(lowRules.contains(#"--doc "$(cat 文件)""#))
-        XCTAssertTrue(lowRules.contains("doubao-dispatch:link-rules-v2:"))
+        XCTAssertTrue(lowRules.contains("读取、写入、导出等任何子命令都不得把明文链接、文档 token 或白板 token 直接写进命令"))
+        XCTAssertTrue(lowRules.contains("`--doc`、`--whiteboard-token`"))
+        XCTAssertTrue(lowRules.contains("`echo`、`printf`、`rg`、Python 脚本"))
+        XCTAssertTrue(lowRules.contains("`jq -r '.data.document.document_id' created.json > doc.token`"))
+        XCTAssertTrue(lowRules.contains(#"--doc "$(cat doc.url)""#))
+        XCTAssertTrue(lowRules.contains(#"--doc "$(cat doc.token)""#))
+        XCTAssertTrue(lowRules.contains("如果命令被安全策略拦截，不代表文档受保护或没有权限"))
+        XCTAssertTrue(lowRules.contains("不要因此放弃原文档或另建文档"))
+        XCTAssertTrue(lowRules.contains("doubao-dispatch:link-rules-v3:"))
         XCTAssertFalse(lowRules.contains("飞书云文档合规"))
         XCTAssertFalse(lowRules.contains("豆包派活偏好"))
         XCTAssertFalse(lowRules.contains("doubao-work-agent"))
@@ -211,25 +217,28 @@ final class DoubaoSkillStoreTests: XCTestCase {
     }
 
     func testLowShiftReplacesPreviousLinkRulesAndClockOutRemovesThem() throws {
-        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: home) }
-        let store = DoubaoSkillStore(home: home, codexHome: nil)
-        let previousRules = DoubaoSkillStore.makePreviousLowRulesForTesting()
-        try FileManager.default.createDirectory(
-            at: store.instructionFile.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try Data(previousRules.utf8).write(to: store.instructionFile)
+        for previousMarker in ["link-rules-v1", "link-rules-v2"] {
+            let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: home) }
+            let store = DoubaoSkillStore(home: home, codexHome: nil)
+            let previousRules = DoubaoSkillStore.makePreviousLowRulesForTesting(marker: previousMarker)
+            try FileManager.default.createDirectory(
+                at: store.instructionFile.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try Data(previousRules.utf8).write(to: store.instructionFile)
 
-        XCTAssertEqual(try store.configureForWork(level: .low, from: nil), store.instructionFile)
-        let rules = try String(contentsOf: store.instructionFile, encoding: .utf8)
-        XCTAssertTrue(rules.contains("# My rules"))
-        XCTAssertTrue(rules.contains("doubao-dispatch:link-rules-v2:"))
-        XCTAssertTrue(rules.contains("不要把明文链接或文档 token 直接写进命令"))
+            XCTAssertEqual(try store.configureForWork(level: .low, from: nil), store.instructionFile)
+            let rules = try String(contentsOf: store.instructionFile, encoding: .utf8)
+            XCTAssertTrue(rules.contains("# My rules"))
+            XCTAssertTrue(rules.contains("doubao-dispatch:link-rules-v3:"))
+            XCTAssertTrue(rules.contains("如果命令被安全策略拦截，不代表文档受保护或没有权限"))
+            XCTAssertFalse(rules.contains("doubao-dispatch:\(previousMarker):"), previousMarker)
 
-        try store.clockOut()
-        let remaining = try String(contentsOf: store.instructionFile, encoding: .utf8)
-        XCTAssertEqual(remaining, "# My rules\n\n")
+            try store.clockOut()
+            let remaining = try String(contentsOf: store.instructionFile, encoding: .utf8)
+            XCTAssertEqual(remaining, "# My rules\n\n")
+        }
     }
 
     func testClockOutCleansPreviousVersionRulesBeforeNextShift() throws {
